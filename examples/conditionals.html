@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conditional Rendering - Templating Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .example {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .code {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007acc;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .output {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        .admin-badge {
+            background: #ff5722;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .premium-features {
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .upgrade-prompt {
+            background: #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>⚡ Conditional Rendering</h1>
+
+    <div class="example">
+        <h2>User Profile with Conditional Elements</h2>
+        <div class="code">
+            const template = `
+            &lt;div class="user-profile"&gt;
+            &lt;h2&gt;{{user.name}}&lt;/h2&gt;
+
+            {{#if user.isAdmin}}
+            &lt;div class="admin-badge"&gt;Administrator&lt;/div&gt;
+            {{/if}}
+
+            {{#if user.isPremium}}
+            &lt;div class="premium-features"&gt;
+            &lt;h3&gt;Premium Features&lt;/h3&gt;
+            &lt;ul&gt;
+            {{#each user.premiumFeatures}}
+            &lt;li&gt;{{this}}&lt;/li&gt;
+            {{/each}}
+            &lt;/ul&gt;
+            &lt;/div&gt;
+            {{else}}
+            &lt;div class="upgrade-prompt"&gt;
+            &lt;p&gt;Upgrade to premium for more features!&lt;/p&gt;
+            &lt;/div&gt;
+            {{/if}}
+            &lt;/div&gt;
+            `;
+
+            const data = {
+            user: {
+            name: 'Alice Smith',
+            isAdmin: true,
+            isPremium: true,
+            premiumFeatures: ['Advanced Analytics', 'Priority Support', 'Custom Themes']
+            }
+            };
+        </div>
+
+        <div class="output" id="output"></div>
+    </div>
+
+    <script type="module">
+        import { templateEngine } from '../src/index.js';
+
+        const template = `
+            <div class="user-profile" style="border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
+                <h2 style="margin-top: 0; color: #333;">{{user.name}}</h2>
+                
+                {{#if user.isAdmin}}
+                    <div class="admin-badge" style="background: #ff5722; color: white; padding: 4px 8px; border-radius: 4px; display: inline-block; margin-bottom: 15px;">
+                        Administrator
+                    </div>
+                {{/if}}
+                
+                {{#if user.isPremium}}
+                    <div class="premium-features" style="background: #4caf50; color: white; padding: 15px; border-radius: 8px;">
+                        <h3 style="margin-top: 0;">Premium Features</h3>
+                        <ul style="margin-bottom: 0;">
+                            {{#each user.premiumFeatures}}
+                                <li>{{this}}</li>
+                            {{/each}}
+                        </ul>
+                    </div>
+                {{else}}
+                    <div class="upgrade-prompt" style="background: #ffc107; padding: 15px; border-radius: 8px;">
+                        <p style="margin: 0;">Upgrade to premium for more features!</p>
+                    </div>
+                {{/if}}
+            </div>
+        `;
+
+        const data = {
+            user: {
+                name: 'Alice Smith',
+                isAdmin: true,
+                isPremium: true,
+                premiumFeatures: ['Advanced Analytics', 'Priority Support', 'Custom Themes']
+            }
+        };
+
+        document.getElementById('output').innerHTML = templateEngine.render(template, data);
+    </script>
+</body>
+
+</html>

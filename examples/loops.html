@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loops and Arrays - Templating Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .example {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .code {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007acc;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .output {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+        h1 { color: #333; }
+        .product-card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .sale-badge { background: #f44336; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🔄 Loops and Arrays</h1>
+    
+    <div class="example">
+        <h2>Product List with Nested Loops</h2>
+        <div class="code">
+const template = `
+    &lt;div class="product-list"&gt;
+        &lt;h2&gt;Our Products ({{products.length}} items)&lt;/h2&gt;
+        
+        {{#each products}}
+            &lt;div class="product-card"&gt;
+                &lt;h3&gt;{{this.name}}&lt;/h3&gt;
+                &lt;p class="price"&gt;${{this.price}}&lt;/p&gt;
+                &lt;p class="description"&gt;{{this.description}}&lt;/p&gt;
+                
+                {{#if this.features}}
+                    &lt;ul class="features"&gt;
+                        {{#each this.features}}
+                            &lt;li&gt;{{this}}&lt;/li&gt;
+                        {{/each}}
+                    &lt;/ul&gt;
+                {{/if}}
+                
+                {{#if this.onSale}}
+                    &lt;span class="sale-badge"&gt;On Sale!&lt;/span&gt;
+                {{/if}}
+            &lt;/div&gt;
+        {{/each}}
+    &lt;/div&gt;
+`;
+
+const data = {
+    products: [
+        {
+            name: 'Laptop',
+            price: 999.99,
+            description: 'High-performance laptop for professionals',
+            features: ['16GB RAM', '512GB SSD', 'Intel i7 Processor'],
+            onSale: false
+        },
+        {
+            name: 'Wireless Mouse',
+            price: 29.99,
+            description: 'Ergonomic wireless mouse',
+            features: ['Bluetooth', 'Long battery life'],
+            onSale: true
+        },
+        {
+            name: 'Mechanical Keyboard',
+            price: 79.99,
+            description: 'RGB mechanical keyboard',
+            onSale: false
+        }
+    ]
+};
+        </div>
+        
+        <div class="output" id="output"></div>
+    </div>
+
+    <script type="module">
+        import { templateEngine } from '../src/index.js';
+
+        const template = `
+            <div class="product-list">
+                <h2 style="color: #333;">Our Products ({{products.length}} items)</h2>
+                
+                {{#each products}}
+                    <div class="product-card" style="border: 1px solid #ddd; padding: 15px; margin: 15px 0; border-radius: 8px; background: #fafafa;">
+                        <h3 style="margin-top: 0; color: #2196f3;">{{this.name}}</h3>
+                        <p class="price" style="font-size: 1.2em; font-weight: bold; color: #4caf50;">{{this.price}}</p>
+                        <p class="description" style="color: #666;">{{this.description}}</p>
+                        
+                        {{#if this.features}}
+                            <ul class="features" style="color: #555;">
+                                {{#each this.features}}
+                                    <li>{{this}}</li>
+                                {{/each}}
+                            </ul>
+                        {{/if}}
+                        
+                        {{#if this.onSale}}
+                            <span class="sale-badge" style="background: #f44336; color: white; padding: 4px 8px; border-radius: 4px; font-size: 12px; display: inline-block;">
+                                On Sale!
+                            </span>
+                        {{/if}}
+                    </div>
+                {{/each}}
+            </div>
+        `;
+
+        const data = {
+            products: [
+                {
+                    name: 'Laptop',
+                    price: 999.99,
+                    description: 'High-performance laptop for professionals',
+                    features: ['16GB RAM', '512GB SSD', 'Intel i7 Processor'],
+                    onSale: true
+                },
+                {
+                    name: 'Wireless Mouse',
+                    price: 29.99,
+                    description: 'Ergonomic wireless mouse',
+                    features: ['Bluetooth', 'Long battery life'],
+                    onSale: true
+                },
+                {
+                    name: 'Mechanical Keyboard',
+                    price: 79.99,
+                    description: 'RGB mechanical keyboard',
+                    onSale: false
+                }
+            ]
+        };
+
+        document.getElementById('output').innerHTML = templateEngine.render(template, data);
+    </script>
+</body>
+</html>

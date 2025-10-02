@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Usage - Templating Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .example {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .code {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007acc;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .output {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔰 Basic Usage Example</h1>
+
+    <div class="example">
+        <h2>Simple Template with Variables</h2>
+        <div class="code">
+            // Basic template with variables and nested properties
+            const template = `
+            &lt;div class="welcome"&gt;
+            &lt;h1&gt;Hello, {{name}}!&lt;/h1&gt;
+            &lt;p&gt;Welcome to {{app.name}} version {{app.version}}&lt;/p&gt;
+            &lt;p&gt;Your role: {{user.role}}&lt;/p&gt;
+            &lt;/div&gt;
+            `;
+
+            const data = {
+            name: 'John Doe',
+            app: {
+            name: 'My Awesome App',
+            version: '1.0.0'
+            },
+            user: {
+            role: 'Administrator'
+            }
+            };
+
+            const result = templateEngine.render(template, data);
+        </div>
+
+        <div class="output" id="output"></div>
+    </div>
+
+    <script type="module">
+        import { templateEngine } from '../src/index.js';
+
+        const template = `
+            <div class="welcome" style="border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
+                <h1 style="color: #333; margin-top: 0;">Hello, {{name}}!</h1>
+                <p style="color: #666;">Welcome to <strong>{{app.name}}</strong> version {{app.version}}</p>
+                <p style="color: #888;">Your role: <code>{{user.role}}</code></p>
+            </div>
+        `;
+
+        const data = {
+            name: 'Omaine Lewis',
+            app: {
+                name: 'My Awesome App',
+                version: '1.0.0'
+            },
+            user: {
+                role: 'Administrator'
+            }
+        };
+
+        document.getElementById('output').innerHTML = templateEngine.render(template, data);
+    </script>
+</body>
+
+</html>

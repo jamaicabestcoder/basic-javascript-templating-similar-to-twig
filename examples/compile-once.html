@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compile Once, Render Many - Templating Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .example {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .code {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007acc;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .output {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+        .performance {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #2196f3;
+            margin: 10px 0;
+        }
+        h1 { color: #333; }
+        .user-card { border: 1px solid #ddd; padding: 15px; margin: 10px 0; border-radius: 8px; }
+    </style>
+</head>
+<body>
+    <h1>⚡ Compile Once, Render Many</h1>
+    
+    <div class="performance">
+        <strong>Performance Tip:</strong> For frequently used templates, compile once and reuse the compiled function for better performance.
+    </div>
+
+    <div class="example">
+        <h2>User Cards - Compiled Template Reuse</h2>
+        <div class="code">
+// Define template once
+const userCardTemplate = `
+    &lt;div class="user-card"&gt;
+        &lt;h3&gt;{{name}}&lt;/h3&gt;
+        &lt;p&gt;{{role}}&lt;/p&gt;
+        {{#if bio}}
+            &lt;p class="bio"&gt;{{bio}}&lt;/p&gt;
+        {{/if}}
+    &lt;/div&gt;
+`;
+
+// Compile once - this is the performance optimization!
+const compiledTemplate = templateEngine.compile(userCardTemplate);
+
+// Render multiple times with different data
+const users = [
+    {
+        name: 'Alice Johnson',
+        role: 'Software Engineer',
+        bio: 'Passionate about open source and web technologies.'
+    },
+    {
+        name: 'Bob Smith',
+        role: 'Product Manager'
+        // No bio provided
+    },
+    {
+        name: 'Carol Davis',
+        role: 'UX Designer',
+        bio: 'Creating beautiful and intuitive user experiences.'
+    }
+];
+
+// Efficient rendering - each call uses the pre-compiled function
+const userCards = users.map(user => compiledTemplate(user));
+const finalOutput = userCards.join('');
+        </div>
+        
+        <div class="output" id="output"></div>
+    </div>
+
+    <script type="module">
+        import { templateEngine } from '../src/index.js';
+
+        const userCardTemplate = `
+            <div class="user-card" style="border: 1px solid #ddd; padding: 15px; margin: 15px 0; border-radius: 8px; background: #fafafa;">
+                <h3 style="margin-top: 0; color: #2196f3;">{{name}}</h3>
+                <p style="color: #666; font-weight: bold;">{{role}}</p>
+                {{#if bio}}
+                    <p class="bio" style="color: #555; font-style: italic; border-left: 3px solid #4caf50; padding-left: 10px; margin: 10px 0;">{{bio}}</p>
+                {{/if}}
+            </div>
+        `;
+
+        // Compile once
+        const compiledTemplate = templateEngine.compile(userCardTemplate);
+
+        const users = [
+            {
+                name: 'Alice Johnson',
+                role: 'Software Engineer',
+                bio: 'Passionate about open source and web technologies.'
+            },
+            {
+                name: 'Bob Smith',
+                role: 'Product Manager'
+                // No bio provided
+            },
+            {
+                name: 'Carol Davis',
+                role: 'UX Designer',
+                bio: 'Creating beautiful and intuitive user experiences.'
+            },
+            {
+                name: 'David Wilson',
+                role: 'Data Scientist',
+                bio: 'Turning data into insights and solutions.'
+            }
+        ];
+
+        // Render each user efficiently
+        const userCards = users.map(user => compiledTemplate(user));
+        document.getElementById('output').innerHTML = userCards.join('');
+
+        // Demonstrate performance benefit
+        console.log('Template compiled once, rendered', users.length, 'times');
+    </script>
+</body>
+</html>

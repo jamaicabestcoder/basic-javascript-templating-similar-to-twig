@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nested Data Structures - Templating Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .example {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .code {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007acc;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .output {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+        h1 { color: #333; }
+        .stat-card { background: #e3f2fd; padding: 15px; margin: 10px; border-radius: 8px; flex: 1; }
+        .stats-container { display: flex; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <h1>📊 Nested Data Structures</h1>
+    
+    <div class="example">
+        <h2>Complex Dashboard with Deeply Nested Data</h2>
+        <div class="code">
+const template = `
+    &lt;div class="dashboard"&gt;
+        &lt;header&gt;
+            &lt;h1&gt;{{company.name}} Dashboard&lt;/h1&gt;
+            &lt;p&gt;Welcome, {{user.profile.firstName}} {{user.profile.lastName}}&lt;/p&gt;
+        &lt;/header&gt;
+        
+        &lt;div class="stats"&gt;
+            {{#each dashboard.stats}}
+                &lt;div class="stat-card"&gt;
+                    &lt;h3&gt;{{this.label}}&lt;/h3&gt;
+                    &lt;div class="value"&gt;{{this.value}}&lt;/div&gt;
+                    {{#if this.trend}}
+                        &lt;div class="trend {{this.trend}}"&gt;
+                            {{#if this.trend 'up'}}
+                                📈
+                            {{else}}
+                                📉
+                            {{/if}}
+                        &lt;/div&gt;
+                    {{/if}}
+                &lt;/div&gt;
+            {{/each}}
+        &lt;/div&gt;
+        
+        &lt;div class="recent-activity"&gt;
+            &lt;h2&gt;Recent Activity&lt;/h2&gt;
+            {{#each user.recentActivity}}
+                &lt;div class="activity-item"&gt;
+                    &lt;span class="time"&gt;{{this.timestamp}}&lt;/span&gt;
+                    &lt;span class="action"&gt;{{this.action}}&lt;/span&gt;
+                    {{#if this.details}}
+                        &lt;span class="details"&gt; - {{this.details}}&lt;/span&gt;
+                    {{/if}}
+                &lt;/div&gt;
+            {{/each}}
+        &lt;/div&gt;
+    &lt;/div&gt;
+`;
+
+const data = {
+    company: { name: 'TechCorp Inc.' },
+    user: {
+        profile: {
+            firstName: 'John',
+            lastName: 'Doe',
+            email: 'john.doe@example.com'
+        },
+        recentActivity: [
+            {
+                timestamp: '2024-01-15 10:30',
+                action: 'Logged in',
+                details: 'From New York'
+            },
+            {
+                timestamp: '2024-01-15 11:15',
+                action: 'Updated profile'
+            }
+        ]
+    },
+    dashboard: {
+        stats: [
+            { label: 'Total Users', value: '1,234', trend: 'up' },
+            { label: 'Revenue', value: '$45,678', trend: 'up' },
+            { label: 'Active Projects', value: '23', trend: 'down' }
+        ]
+    }
+};
+        </div>
+        
+        <div class="output" id="output"></div>
+    </div>
+
+    <script type="module">
+        import { templateEngine } from '../src/index.js';
+
+        const template = `
+            <div class="dashboard" style="border: 1px solid #ddd; padding: 20px; border-radius: 8px;">
+                <header style="border-bottom: 2px solid #eee; padding-bottom: 15px;">
+                    <h1 style="margin-top: 0; color: #333;">{{company.name}} Dashboard</h1>
+                    <p style="color: #666;">Welcome, {{user.profile.firstName}} {{user.profile.lastName}}</p>
+                </header>
+                
+                <div class="stats" style="display: flex; margin: 20px 0; gap: 15px;">
+                    {{#each dashboard.stats}}
+                        <div class="stat-card" style="background: #e3f2fd; padding: 15px; border-radius: 8px; flex: 1; text-align: center;">
+                            <h3 style="margin-top: 0; color: #1976d2;">{{this.label}}</h3>
+                            <div class="value" style="font-size: 1.5em; font-weight: bold; color: #333;">{{this.value}}</div>
+                            {{#if this.trend}}
+                                <div class="trend" style="margin-top: 8px;">
+                                    {{#if (eq this.trend 'up')}}
+                                        <span style="color: #4caf50;">📈</span>
+                                    {{else}}
+                                        <span style="color: #f44336;">📉</span>
+                                    {{/if}}
+                                </div>
+                            {{/if}}
+                        </div>
+                    {{/each}}
+                </div>
+                
+                <div class="recent-activity" style="margin-top: 30px;">
+                    <h2 style="color: #333;">Recent Activity</h2>
+                    {{#each user.recentActivity}}
+                        <div class="activity-item" style="background: #f5f5f5; padding: 10px; margin: 8px 0; border-radius: 4px;">
+                            <span class="time" style="color: #666; font-family: monospace;">{{this.timestamp}}</span>
+                            <span class="action" style="font-weight: bold; margin-left: 10px;">{{this.action}}</span>
+                            {{#if this.details}}
+                                <span class="details" style="color: #888; margin-left: 5px;"> - {{this.details}}</span>
+                            {{/if}}
+                        </div>
+                    {{/each}}
+                </div>
+            </div>
+        `;
+
+        const data = {
+            company: { name: 'TechCorp Inc.' },
+            user: {
+                profile: {
+                    firstName: 'John',
+                    lastName: 'Doe',
+                    email: 'john.doe@example.com'
+                },
+                recentActivity: [
+                    {
+                        timestamp: '2024-01-15 10:30',
+                        action: 'Logged in',
+                        details: 'From New York'
+                    },
+                    {
+                        timestamp: '2024-01-15 11:15',
+                        action: 'Updated profile'
+                    },
+                    {
+                        timestamp: '2024-01-15 12:00',
+                        action: 'Created new project',
+                        details: 'Project Alpha'
+                    }
+                ]
+            },
+            dashboard: {
+                stats: [
+                    { label: 'Total Users', value: '1,234', trend: 'up' },
+                    { label: 'Revenue', value: '$45,678', trend: 'up' },
+                    { label: 'Active Projects', value: '23', trend: 'down' }
+                ]
+            }
+        };
+
+        document.getElementById('output').innerHTML = templateEngine.render(template, data);
+    </script>
+</body>
+</html>

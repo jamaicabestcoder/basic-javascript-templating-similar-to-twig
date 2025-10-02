@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-world Blog Example - Templating Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .example {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .code {
+            background: #f8f8f8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #007acc;
+            margin: 10px 0;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .output {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #4caf50;
+            margin: 10px 0;
+        }
+
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📝 Real-world Blog Example</h1>
+
+    <div class="example">
+        <h2>Complete Blog Post Template</h2>
+        <div class="code">
+            const blogTemplate = `
+            &lt;article class="blog-post"&gt;
+            &lt;header&gt;
+            &lt;h1&gt;{{title}}&lt;/h1&gt;
+            &lt;div class="meta"&gt;
+            By {{author.name}} on {{publishDate}}
+            {{#if readingTime}}
+            • {{readingTime}} min read
+            {{/if}}
+            &lt;/div&gt;
+            &lt;/header&gt;
+
+            &lt;div class="content"&gt;
+            {{{content}}}
+            &lt;/div&gt;
+
+            {{#if tags}}
+            &lt;div class="tags"&gt;
+            {{#each tags}}
+            &lt;span class="tag"&gt;{{this}}&lt;/span&gt;
+            {{/each}}
+            &lt;/div&gt;
+            {{/if}}
+
+            {{#if comments}}
+            &lt;div class="comments"&gt;
+            &lt;h3&gt;Comments ({{comments.length}})&lt;/h3&gt;
+            {{#each comments}}
+            &lt;div class="comment"&gt;
+            &lt;strong&gt;{{this.author}}&lt;/strong&gt;
+            &lt;span class="date"&gt;{{this.date}}&lt;/span&gt;
+            &lt;p&gt;{{this.content}}&lt;/p&gt;
+            &lt;/div&gt;
+            {{/each}}
+            &lt;/div&gt;
+            {{/if}}
+            &lt;/article&gt;
+            `;
+
+            const blogData = {
+            title: 'Getting Started with JavaScript Templating',
+            author: {
+            name: 'Jane Developer',
+            avatar: '/images/jane.jpg'
+            },
+            publishDate: 'January 15, 2024',
+            readingTime: 5,
+            content: '&lt;p&gt;Templating engines are essential for modern web development...&lt;/p&gt;',
+            tags: ['JavaScript', 'Templating', 'Web Development'],
+            comments: [
+            {
+            author: 'John Reader',
+            date: 'January 16, 2024',
+            content: 'Great article! Very helpful.'
+            }
+            ]
+            };
+        </div>
+
+        <div class="output" id="output"></div>
+    </div>
+
+    <script type="module">
+        import { templateEngine } from '../src/index.js';
+
+        const blogTemplate = `
+            <article class="blog-post" style="max-width: 800px; margin: 0 auto;">
+                <header style="border-bottom: 2px solid #eee; padding-bottom: 1rem; margin-bottom: 2rem;">
+                    <h1 style="color: #333; margin-bottom: 0.5rem; font-size: 2.5em;">{{title}}</h1>
+                    <div class="meta" style="color: #666; font-size: 0.9em;">
+                        By <strong>{{author.name}}</strong> on {{publishDate}}
+                        {{#if readingTime}}
+                            • {{readingTime}} min read
+                        {{/if}}
+                    </div>
+                </header>
+                
+                <div class="content" style="line-height: 1.6; font-size: 1.1em;">
+                    {{{content}}}
+                </div>
+                
+                {{#if tags}}
+                    <div class="tags" style="margin: 2rem 0;">
+                        {{#each tags}}
+                            <span class="tag" style="background: #e3f2fd; color: #1976d2; padding: 0.25rem 0.5rem; border-radius: 4px; margin-right: 0.5rem; font-size: 0.9em;">
+                                {{this}}
+                            </span>
+                        {{/each}}
+                    </div>
+                {{/if}}
+                
+                {{#if comments}}
+                    <div class="comments" style="border-top: 1px solid #eee; padding-top: 2rem; margin-top: 3rem;">
+                        <h3 style="color: #333; margin-bottom: 1.5rem;">Comments ({{comments.length}})</h3>
+                        {{#each comments}}
+                            <div class="comment" style="background: #f9f9f9; padding: 1rem; margin: 1rem 0; border-radius: 8px; border-left: 4px solid #2196f3;">
+                                <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 0.5rem;">
+                                    <strong style="color: #333;">{{this.author}}</strong>
+                                    <span class="date" style="color: #666; font-size: 0.9em;">{{this.date}}</span>
+                                </div>
+                                <p style="margin: 0; color: #555;">{{this.content}}</p>
+                            </div>
+                        {{/each}}
+                    </div>
+                {{/if}}
+            </article>
+        `;
+
+        const blogData = {
+            title: 'Getting Started with JavaScript Templating',
+            author: {
+                name: 'Jane Developer'
+            },
+            publishDate: 'January 15, 2024',
+            readingTime: 5,
+            content: `
+                <p>Templating engines are essential for modern web development. They help separate concerns between your data and presentation logic, making your code more maintainable and scalable.</p>
+                
+                <p>With a good templating engine like this one, you can:</p>
+                
+                <ul>
+                    <li>Create dynamic, data-driven interfaces</li>
+                    <li>Keep your JavaScript code clean and focused</li>
+                    <li>Improve collaboration between designers and developers</li>
+                    <li>Enhance performance through template compilation</li>
+                </ul>
+                
+                <p>The key features of this templating engine include:</p>
+                
+                <ul>
+                    <li><strong>HTML Escaping:</strong> Automatic protection against XSS attacks</li>
+                    <li><strong>Conditionals:</strong> Show/hide content based on data</li>
+                    <li><strong>Loops:</strong> Iterate over arrays and objects</li>
+                    <li><strong>Nested Properties:</strong> Access deep object structures</li>
+                    <li><strong>Raw Output:</strong> Safe HTML rendering when needed</li>
+                </ul>
+                
+                <p>Start using templating in your projects today to build better, more maintainable web applications!</p>
+            `,
+            tags: ['JavaScript', 'Templating', 'Web Development', 'Frontend'],
+            comments: [
+                {
+                    author: 'John Reader',
+                    date: 'January 16, 2024',
+                    content: 'Great article! Very helpful for understanding templating concepts. The examples are practical and easy to follow.'
+                },
+                {
+                    author: 'Sarah Coder',
+                    date: 'January 17, 2024',
+                    content: 'Thanks for the practical examples! I especially liked the performance optimization section about compiling templates once.'
+                },
+                {
+                    author: 'Mike Developer',
+                    date: 'January 18, 2024',
+                    content: 'This templating engine looks promising. The syntax is clean and the security features are well implemented.'
+                }
+            ]
+        };
+
+        document.getElementById('output').innerHTML = templateEngine.render(blogTemplate, blogData);
+    </script>
+</body>
+
+</html>

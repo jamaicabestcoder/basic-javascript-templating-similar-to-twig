@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Templating Engine Tests</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .test-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .test-section {
+            margin-bottom: 30px;
+        }
+
+        .test-title {
+            color: #333;
+            border-bottom: 2px solid #007acc;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .test-result {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #ccc;
+        }
+
+        .pass {
+            background-color: #e8f5e8;
+            border-left-color: #4caf50;
+        }
+
+        .fail {
+            background-color: #ffebee;
+            border-left-color: #f44336;
+        }
+
+        .test-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .test-error {
+            color: #d32f2f;
+            font-family: monospace;
+            white-space: pre-wrap;
+            margin-top: 5px;
+        }
+
+        .summary {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #005a9e;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Templating Engine Test Suite</h1>
+
+    <div class="summary">
+        <h3>Test Summary</h3>
+        <div id="summary-stats">
+            Running tests... <span id="test-progress">0%</span>
+        </div>
+        <button id="run-tests">Run All Tests</button>
+        <button id="toggle-details">Show Details</button>
+    </div>
+
+    <div id="test-results" class="hidden">
+        <div class="test-section">
+            <h2 class="test-title">Tokenizer Tests</h2>
+            <div id="tokenizer-tests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="test-title">Parser Tests</h2>
+            <div id="parser-tests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="test-title">Compiler Tests</h2>
+            <div id="compiler-tests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="test-title">Renderer Tests</h2>
+            <div id="renderer-tests"></div>
+        </div>
+
+        <div class="test-section">
+            <h2 class="test-title">Integration Tests</h2>
+            <div id="integration-tests"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import all test modules
+        import { runTokenizerTests } from './tokenizer.test.js';
+        import { runParserTests } from './parser.test.js';
+        import { runCompilerTests } from './compiler.test.js';
+        import { runRendererTests } from './renderer.test.js';
+        import { runIntegrationTests } from './integration.test.js';
+
+        // Test runner state
+        let testResults = {
+            total: 0,
+            passed: 0,
+            failed: 0,
+            details: []
+        };
+
+        // DOM elements
+        const runTestsBtn = document.getElementById('run-tests');
+        const toggleDetailsBtn = document.getElementById('toggle-details');
+        const testResultsDiv = document.getElementById('test-results');
+        const summaryStats = document.getElementById('summary-stats');
+        const testProgress = document.getElementById('test-progress');
+
+        // Simple assertion library for browser
+        const assert = {
+            details: [],
+
+            equal(actual, expected, message) {
+                const pass = JSON.stringify(actual) === JSON.stringify(expected);
+                this.recordResult(pass, message, actual, expected);
+                return pass;
+            },
+
+            throws(fn, expectedMessage, message) {
+                try {
+                    fn();
+                    this.recordResult(false, message, 'No error thrown', expectedMessage);
+                    return false;
+                } catch (error) {
+                    const pass = error.message.includes(expectedMessage);
+                    this.recordResult(pass, message, error.message, expectedMessage);
+                    return pass;
+                }
+            },
+
+            truthy(value, message) {
+                const pass = !!value;
+                this.recordResult(pass, message, value, 'truthy value');
+                return pass;
+            },
+
+            recordResult(pass, message, actual, expected) {
+                testResults.total++;
+                if (pass) {
+                    testResults.passed++;
+                } else {
+                    testResults.failed++;
+                }
+
+                this.details.push({
+                    pass,
+                    message,
+                    actual,
+                    expected,
+                    stack: pass ? null : new Error().stack
+                });
+
+                this.updateProgress();
+            },
+
+            updateProgress() {
+                const progress = testResults.total > 0 ? Math.round((testResults.passed + testResults.failed) / testResults.total * 100) : 0;
+                testProgress.textContent = `${progress}%`;
+            }
+        };
+
+        // Test runner function
+        async function runAllTests() {
+            // Reset state
+            testResults = { total: 0, passed: 0, failed: 0, details: [] };
+            assert.details = [];
+            clearTestResults();
+
+            // Show test results section
+            testResultsDiv.classList.remove('hidden');
+
+            try {
+                // Run tests in sequence
+                await runTokenizerTests(assert);
+                await runParserTests(assert);
+                await runCompilerTests(assert);
+                await runRendererTests(assert);
+                await runIntegrationTests(assert);
+
+                // Update final summary
+                updateSummary();
+            } catch (error) {
+                console.error('Test runner error:', error);
+                summaryStats.innerHTML = `<div class="test-result fail">Test runner error: ${error.message}</div>`;
+            }
+        }
+
+        function clearTestResults() {
+            document.getElementById('tokenizer-tests').innerHTML = '';
+            document.getElementById('parser-tests').innerHTML = '';
+            document.getElementById('compiler-tests').innerHTML = '';
+            document.getElementById('renderer-tests').innerHTML = '';
+            document.getElementById('integration-tests').innerHTML = '';
+        }
+
+        function updateSummary() {
+            const percentage = testResults.total > 0 ? Math.round((testResults.passed / testResults.total) * 100) : 0;
+            const color = testResults.failed === 0 ? '#4caf50' : '#f44336';
+
+            summaryStats.innerHTML = `
+            <div style="color: ${color}; font-weight: bold;">
+                ${testResults.passed} passed, ${testResults.failed} failed, ${testResults.total} total (${percentage}%)
+            </div>
+        `;
+        }
+
+        function displayTestResult(sectionId, testDetail) {
+            const container = document.getElementById(sectionId);
+            const testDiv = document.createElement('div');
+            testDiv.className = `test-result ${testDetail.pass ? 'pass' : 'fail'}`;
+
+            testDiv.innerHTML = `
+            <div class="test-name">${testDetail.message}</div>
+            ${testDetail.pass ? '' : `
+                <div>Expected: ${JSON.stringify(testDetail.expected)}</div>
+                <div>Actual: ${JSON.stringify(testDetail.actual)}</div>
+                ${testDetail.stack ? `<div class="test-error">${extractLineNumber(testDetail.stack)}</div>` : ''}
+            `}
+        `;
+
+            container.appendChild(testDiv);
+        }
+
+        function extractLineNumber(stack) {
+            if (!stack) return '';
+            const lines = stack.split('\n');
+            return lines.slice(1, 4).join('\n');
+        }
+
+        // Export for use in test files
+        window.assert = assert;
+        window.displayTestResult = displayTestResult;
+
+        // Event listeners
+        runTestsBtn.addEventListener('click', runAllTests);
+        toggleDetailsBtn.addEventListener('click', () => {
+            testResultsDiv.classList.toggle('hidden');
+        });
+    </script>
+    <script>
+        // Enhanced debug logging
+        console.log('Test runner loaded');
+
+        // Override displayTestResult to show more info
+        const originalDisplayTestResult = window.displayTestResult;
+        window.displayTestResult = function (sectionId, testDetail) {
+            console.log('Test result for section', sectionId, ':', testDetail);
+            originalDisplayTestResult(sectionId, testDetail);
+        };
+
+        // Add global error handler to catch unhandled errors
+        window.addEventListener('error', function (e) {
+            console.error('Global error:', e.error);
+            console.error('Error message:', e.message);
+            console.error('Error stack:', e.error?.stack);
+        });
+
+        // Handle unhandled promise rejections
+        window.addEventListener('unhandledrejection', function (e) {
+            console.error('Unhandled promise rejection:', e.reason);
+        });
+    </script>
+</body>
+
+</html>
